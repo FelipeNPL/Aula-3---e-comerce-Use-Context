@@ -1,0 +1,71 @@
+import { createContext, useContext, useState } from "react";
+
+const initialCartProducts = [
+  {
+      id: 1,
+      name: "Woman Sleeve 003",
+      imageSrc: "/products/woman-short-sleeve-003.png",
+      price: 79.99,
+      size: "XL",
+      color: "Blue"
+  },
+  {
+      id: 2,
+      name: "Men Shirt 001",
+      imageSrc: "/products/men-shirt-001.png",
+      price: 89.99,
+      size: "L",
+      color: "Gray"
+  }
+];
+
+export const CartContext = createContext()
+
+
+export const CartProvider = ({ children }) => {
+
+  const [products, setProducts] = useState(initialCartProducts)
+
+  const addToCart = (product) => {
+
+    setProducts((oldState) => {
+      const isProductInCart = oldState.some(p => p.id === product.id)
+      if(!isProductInCart) { //se NAO estiver no carrinho, adiciona o produto.
+        return [...oldState, product]
+      }
+      return oldState
+    })
+  }
+
+  const removeFromCart = (productId) => {
+    setProducts((oldState) => { //atualizamos o estado com todos os produtos que nao tem aquele ID
+      return [...oldState.filter(product => product.id != productId)]
+    })
+  }
+
+  const getCartTotalValue = () => {
+    //reduce itera sobre nosso array de produtos e acumula o valor total, começando com 0
+    //ele recebe uma arrow function e onde começa o contador (no 0)
+    return products.reduce((total, product) => {
+      return total + products.price
+    }, 0).toFixed(2)
+  }
+
+  const isProductInCart = (product) => {
+    return products.some(p => p.id == product.id)
+  }
+
+  return (<CartContext.Provider value={{ 
+    products, 
+    addToCart, 
+    removeFromCart, 
+    getCartTotalValue,
+    isProductInCart
+    }}>
+    {children} 
+  </CartContext.Provider>)
+}  
+
+export const useCartContext = () => {
+  return useContext(CartContext)
+}
